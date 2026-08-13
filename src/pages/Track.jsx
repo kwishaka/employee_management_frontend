@@ -65,7 +65,7 @@ const TrackStatus = () => {
                     </Card.Header>
                     <Card.Body>
                         <Form onSubmit={handleSubmit} className="mb-3">
-                            <Form.Group className="mb-3">
+                            <Form.Group className="mb-5">
                                 <Form.Label>Tracking ID</Form.Label>
                                 <Form.Control
                                     type="text"

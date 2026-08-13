@@ -189,9 +189,9 @@ const SubmitApplication = () => {
                         <Button variant="primary" type="submit" disabled={loading}>
                             {loading ? 'Submitting...' : 'Submit Application'}
                         </Button>
-                        <div className="text-center mt-3">
-                 <Link to="/track">Already applied? Track your application</Link>
-                       </div>
+                        <div className="text-center mt-5">
+                            <Link to="/track">already applied? Track your application</Link>
+                        </div>
                         </Form>
               
                     </Card.Body>
