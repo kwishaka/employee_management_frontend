@@ -32,14 +32,7 @@ function App() {
                     <Route path="/track" element={<TrackStatus />} />
                     <Route path="/track/:trackingId" element={<TrackStatus />} />
 
-                    <Route
-                        path="/submit"
-                        element={
-                            <ProtectedRoute>
-                                <SubmitApplication />
-                            </ProtectedRoute>
-                        }
-                    />
+                    <Route path="/submit" element={<SubmitApplication />} />
 
                     <Route
                         path="/admin"
