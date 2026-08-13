@@ -1,0 +1,204 @@
+import React, { useState } from 'react';
+import { Container, Card, Form, Button, Alert, Row, Col } from 'react-bootstrap';
+import { useNavigate, Link } from 'react-router-dom';
+import api from '../api/axiosConfig';
+import toast from 'react-hot-toast';
+
+const SubmitApplication = () => {
+    const [formData, setFormData] = useState({
+        fullName: '',
+        email: '',
+        phone: '',
+        position: '',
+        education: '',
+        workExperience: '',
+        resume: null,
+        idDocument: null
+    });
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const navigate = useNavigate();
+
+    const handleChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleFileChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.files[0] });
+    };
+
+    const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    const formDataToSend = new FormData();
+    const applicationData = {
+        fullName: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        position: formData.position,
+        education: formData.education,
+        workExperience: formData.workExperience
+    };
+
+    formDataToSend.append('application', new Blob([JSON.stringify(applicationData)], {
+        type: 'application/json'
+    }));
+    formDataToSend.append('resume', formData.resume);
+    formDataToSend.append('idDocument', formData.idDocument);
+
+    try {
+        const response = await api.post('/applications/submit', formDataToSend);
+        const trackingId = response.data?.trackingId || '';
+        const message = `Application submitted successfully! Your Tracking ID is: ${trackingId}`;
+
+        setSuccess(message);
+        toast.success(message);
+
+        // Redirect straight to the tracking page after a short pause
+        setTimeout(() => {
+            navigate(`/track/${trackingId}`);
+        }, 2000);
+
+    } catch (err) {
+        const errorMessage =
+            err.response?.data?.message ||
+            err.response?.data?.error ||
+            'Failed to submit application. Please try again.';
+        setError(errorMessage);
+        toast.error(errorMessage);
+    } finally {
+        setLoading(false);
+    }
+
+    };
+
+    return (
+        <Container>
+            <h2 className="mb-4"> Submit Application</h2>
+            <Card>
+                <Card.Body>
+                    {error && <Alert variant="danger">{error}</Alert>}
+                    {success && <Alert variant="success">{success}</Alert>}
+                    <Form onSubmit={handleSubmit}>
+                        <Row>
+                            <Col md={6}>
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Full Name *</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        name="fullName"
+                                        value={formData.fullName}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </Form.Group>
+                            </Col>
+                            <Col md={6}>
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Email *</Form.Label>
+                                    <Form.Control
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </Form.Group>
+                            </Col>
+                        </Row>
+
+                        <Row>
+                            <Col md={6}>
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Phone</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                    />
+                                </Form.Group>
+                            </Col>
+                            <Col md={6}>
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Position *</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        name="position"
+                                        value={formData.position}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </Form.Group>
+                            </Col>
+                        </Row>
+
+                        <Form.Group className="mb-3">
+                            <Form.Label>Education *</Form.Label>
+                            <Form.Control
+                                as="textarea"
+                                rows={3}
+                                name="education"
+                                value={formData.education}
+                                onChange={handleChange}
+                                required
+                            />
+                        </Form.Group>
+
+                        <Form.Group className="mb-3">
+                            <Form.Label>Work Experience</Form.Label>
+                            <Form.Control
+                                as="textarea"
+                                rows={3}
+                                name="workExperience"
+                                value={formData.workExperience}
+                                onChange={handleChange}
+                            />
+                        </Form.Group>
+
+                        <Row>
+                            <Col md={6}>
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Resume (PDF) *</Form.Label>
+                                    <Form.Control
+                                        type="file"
+                                        name="resume"
+                                        accept=".pdf,.doc,.docx"
+                                        onChange={handleFileChange}
+                                        required
+                                    />
+                                </Form.Group>
+                            </Col>
+                            <Col md={6}>
+                                <Form.Group className="mb-3">
+                                    <Form.Label>ID Document *</Form.Label>
+                                    <Form.Control
+                                        type="file"
+                                        name="idDocument"
+                                        accept=".pdf,.jpg,.jpeg,.png"
+                                        onChange={handleFileChange}
+                                        required
+                                    />
+                                </Form.Group>
+                            </Col>
+                        </Row>
+               
+                        <Button variant="primary" type="submit" disabled={loading}>
+                            {loading ? 'Submitting...' : 'Submit Application'}
+                        </Button>
+                        <div className="text-center mt-3">
+                 <Link to="/track">Already applied? Track your application</Link>
+                       </div>
+                        </Form>
+              
+                    </Card.Body>
+                    </Card>
+                    </Container>
+    );
+
+};
+
+export default SubmitApplication;
