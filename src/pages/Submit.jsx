@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Container, Card, Form, Button, Alert, Row, Col } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api/axiosConfig';
@@ -15,78 +15,141 @@ const SubmitApplication = () => {
         resume: null,
         idDocument: null
     });
+
+    const [positions, setPositions] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [loadingPositions, setLoadingPositions] = useState(true);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+
     const navigate = useNavigate();
 
+    // Load available positions from backend
+    useEffect(() => {
+        const fetchPositions = async () => {
+            try {
+                setLoadingPositions(true);
+
+                const response = await api.get('/positions');
+
+                setPositions(response.data || []);
+            } catch (err) {
+                console.error('Failed to load positions:', err);
+
+                setError(
+                    'Unable to load available positions. Please try again later.'
+                );
+            } finally {
+                setLoadingPositions(false);
+            }
+        };
+
+        fetchPositions();
+    }, []);
+
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
     };
 
     const handleFileChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.files[0] });
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.files[0]
+        });
     };
 
     const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+        e.preventDefault();
 
-    const formDataToSend = new FormData();
-    const applicationData = {
-        fullName: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        position: formData.position,
-        education: formData.education,
-        workExperience: formData.workExperience
-    };
+        setError('');
+        setSuccess('');
+        setLoading(true);
 
-    formDataToSend.append('application', new Blob([JSON.stringify(applicationData)], {
-        type: 'application/json'
-    }));
-    formDataToSend.append('resume', formData.resume);
-    formDataToSend.append('idDocument', formData.idDocument);
+        const formDataToSend = new FormData();
 
-    try {
-        const response = await api.post('/applications/submit', formDataToSend);
-        const trackingId = response.data?.trackingId || '';
-        const message = `Application submitted successfully! Your Tracking ID is: ${trackingId}`;
+        const applicationData = {
+            fullName: formData.fullName,
+            email: formData.email,
+            phone: formData.phone,
+            position: formData.position,
+            education: formData.education,
+            workExperience: formData.workExperience
+        };
 
-        setSuccess(message);
-        toast.success(message);
+        formDataToSend.append(
+            'application',
+            new Blob([JSON.stringify(applicationData)], {
+                type: 'application/json'
+            })
+        );
 
-        // Redirect straight to the tracking page after a short pause
-        setTimeout(() => {
-            navigate(`/track/${trackingId}`);
-        }, 2000);
+        formDataToSend.append('resume', formData.resume);
+        formDataToSend.append('idDocument', formData.idDocument);
 
-    } catch (err) {
-        const errorMessage =
-            err.response?.data?.message ||
-            err.response?.data?.error ||
-            'Failed to submit application. Please try again.';
-        setError(errorMessage);
-        toast.error(errorMessage);
-    } finally {
-        setLoading(false);
-    }
+        try {
+            const response = await api.post(
+                '/applications/submit',
+                formDataToSend
+            );
 
+            const trackingId = response.data?.trackingId || '';
+
+            const message =
+                `Application submitted successfully! ` +
+                `Your Tracking ID is: ${trackingId}`;
+
+            setSuccess(message);
+            toast.success(message);
+
+            // Redirect to tracking page
+            setTimeout(() => {
+                navigate(`/track/${trackingId}`);
+            }, 2000);
+
+        } catch (err) {
+            const errorMessage =
+                err.response?.data?.message ||
+                err.response?.data?.error ||
+                'Failed to submit application. Please try again.';
+
+            setError(errorMessage);
+            toast.error(errorMessage);
+
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
         <Container>
-            <h2 className="mb-4"> Submit Application</h2>
+            <h2 className="mb-4">Submit Application</h2>
+
             <Card>
                 <Card.Body>
-                    {error && <Alert variant="danger">{error}</Alert>}
-                    {success && <Alert variant="success">{success}</Alert>}
+
+                    {error && (
+                        <Alert variant="danger">
+                            {error}
+                        </Alert>
+                    )}
+
+                    {success && (
+                        <Alert variant="success">
+                            {success}
+                        </Alert>
+                    )}
+
                     <Form onSubmit={handleSubmit}>
+
+                        {/* Full Name + Email */}
                         <Row>
                             <Col md={6}>
                                 <Form.Group className="mb-3">
                                     <Form.Label>Full Name *</Form.Label>
+
                                     <Form.Control
                                         type="text"
                                         name="fullName"
@@ -96,9 +159,11 @@ const SubmitApplication = () => {
                                     />
                                 </Form.Group>
                             </Col>
+
                             <Col md={6}>
                                 <Form.Group className="mb-3">
                                     <Form.Label>Email *</Form.Label>
+
                                     <Form.Control
                                         type="email"
                                         name="email"
@@ -110,10 +175,12 @@ const SubmitApplication = () => {
                             </Col>
                         </Row>
 
+                        {/* Phone + Position */}
                         <Row>
                             <Col md={6}>
                                 <Form.Group className="mb-3">
                                     <Form.Label>Phone</Form.Label>
+
                                     <Form.Control
                                         type="text"
                                         name="phone"
@@ -122,22 +189,54 @@ const SubmitApplication = () => {
                                     />
                                 </Form.Group>
                             </Col>
+
                             <Col md={6}>
                                 <Form.Group className="mb-3">
-                                    <Form.Label>Position *</Form.Label>
-                                    <Form.Control
-                                        type="text"
+                                    <Form.Label>
+                                        Position Applying For *
+                                    </Form.Label>
+
+                                    <Form.Select
                                         name="position"
                                         value={formData.position}
                                         onChange={handleChange}
                                         required
-                                    />
+                                        disabled={loadingPositions}
+                                    >
+                                        <option value="">
+                                            {loadingPositions
+                                                ? 'Loading positions...'
+                                                : 'Select a position'}
+                                        </option>
+
+                                        {positions.map((position) => (
+                                            <option
+                                                key={position.id}
+                                                value={position.title}
+                                            >
+                                                {position.title}
+                                                {position.department
+                                                    ? ` - ${position.department}`
+                                                    : ''}
+                                            </option>
+                                        ))}
+                                    </Form.Select>
+
+                                    {!loadingPositions &&
+                                        positions.length === 0 && (
+                                            <Form.Text className="text-danger">
+                                                There are currently no available
+                                                positions.
+                                            </Form.Text>
+                                        )}
                                 </Form.Group>
                             </Col>
                         </Row>
 
+                        {/* Education */}
                         <Form.Group className="mb-3">
                             <Form.Label>Education *</Form.Label>
+
                             <Form.Control
                                 as="textarea"
                                 rows={3}
@@ -148,8 +247,10 @@ const SubmitApplication = () => {
                             />
                         </Form.Group>
 
+                        {/* Work Experience */}
                         <Form.Group className="mb-3">
                             <Form.Label>Work Experience</Form.Label>
+
                             <Form.Control
                                 as="textarea"
                                 rows={3}
@@ -159,10 +260,14 @@ const SubmitApplication = () => {
                             />
                         </Form.Group>
 
+                        {/* Files */}
                         <Row>
                             <Col md={6}>
                                 <Form.Group className="mb-3">
-                                    <Form.Label>Resume (PDF) *</Form.Label>
+                                    <Form.Label>
+                                        Resume (PDF) *
+                                    </Form.Label>
+
                                     <Form.Control
                                         type="file"
                                         name="resume"
@@ -172,9 +277,13 @@ const SubmitApplication = () => {
                                     />
                                 </Form.Group>
                             </Col>
+
                             <Col md={6}>
                                 <Form.Group className="mb-3">
-                                    <Form.Label>ID Document *</Form.Label>
+                                    <Form.Label>
+                                        ID Document *
+                                    </Form.Label>
+
                                     <Form.Control
                                         type="file"
                                         name="idDocument"
@@ -185,20 +294,33 @@ const SubmitApplication = () => {
                                 </Form.Group>
                             </Col>
                         </Row>
-               
-                        <Button variant="primary" type="submit" disabled={loading}>
-                            {loading ? 'Submitting...' : 'Submit Application'}
-                        </Button>
-                        <div className="text-center mt-5">
-                            <Link to="/track">already applied? Track your application</Link>
-                        </div>
-                        </Form>
-              
-                    </Card.Body>
-                    </Card>
-                    </Container>
-    );
 
+                        {/* Submit */}
+                        <Button
+                            variant="primary"
+                            type="submit"
+                            disabled={
+                                loading ||
+                                loadingPositions ||
+                                positions.length === 0
+                            }
+                        >
+                            {loading
+                                ? 'Submitting...'
+                                : 'Submit Application'}
+                        </Button>
+
+                        <div className="text-center mt-5">
+                            <Link to="/track">
+                                Already applied? Track your application
+                            </Link>
+                        </div>
+
+                    </Form>
+                </Card.Body>
+            </Card>
+        </Container>
+    );
 };
 
 export default SubmitApplication;
