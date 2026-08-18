@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Container, Card, Form, Button, Alert, Badge } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -132,3 +133,5 @@ const TrackStatus = () => {
 };
 
 export default TrackStatus;
+
+export default function Track() { return <div>Track Component</div>; }
