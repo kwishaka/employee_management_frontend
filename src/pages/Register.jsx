@@ -15,7 +15,6 @@ const Register = () => {
     const [loading, setLoading] = useState(false);
     const { register } = useAuth();
     const navigate = useNavigate();
-
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
@@ -24,9 +23,8 @@ const Register = () => {
         e.preventDefault();
         setError('');
         setLoading(true);
-
         const result = await register(formData);
-        
+    
         if (result.success) {
             toast.success('Registration successful!');
             navigate('/');
@@ -107,5 +105,4 @@ const Register = () => {
         </Container>
     );
 };
-
 export default Register;

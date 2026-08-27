@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Container, Card, Form, Button, Alert, Badge } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -5,7 +6,7 @@ import api from '../api/axiosConfig';
 import toast from 'react-hot-toast';
 
 const statusVariant = {
-    PENDING: 'warning',
+    PENDING: 'waiting',
     ADMITTED: 'info',
    
     REJECTED: 'danger',
@@ -132,3 +133,4 @@ const TrackStatus = () => {
 };
 
 export default TrackStatus;
+
