@@ -13,6 +13,8 @@ const Navbar = () => {
     };
 
     return (
+
+
         <BootstrapNavbar bg="dark" variant="dark" expand="lg">
             <Container>
                 <BootstrapNavbar.Brand as={Link} to="/">
@@ -24,8 +26,8 @@ const Navbar = () => {
                         <Nav.Link as={Link} to="/">Home</Nav.Link>
                         {user && (
                             <>
-                                <Nav.Link as={Link} to="/submit">Submit</Nav.Link>
-                                <Nav.Link as={Link} to="/track">Track</Nav.Link>
+                        <Nav.Link as={Link} to="/submit">Submit</Nav.Link>
+                        <Nav.Link as={Link} to="/track">Track</Nav.Link>
                                 {isAdmin() && (
                                     <Nav.Link as={Link} to="/admin">Admin</Nav.Link>
                                 )}
@@ -36,7 +38,7 @@ const Navbar = () => {
                         {user ? (
                             <>
                                 <span className="navbar-text text-light me-3">
-                                    👤 {user.fullName || user.username}
+                                     {user.fullName || user.username}
                                 </span>
                                 <Button variant="outline-light" size="sm" onClick={handleLogout}>
                                     Logout

@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Container, Card, Form, Button, Alert } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
-
 const Login = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -16,9 +15,7 @@ const Login = () => {
         e.preventDefault();
         setError('');
         setLoading(true);
-
         const result = await login(username, password);
-
 if (result.success) {
     
     toast.success('Login successful!');
@@ -38,9 +35,7 @@ if (result.success) {
     setError(result.error);
     toast.error(result.error);
 }
-
     };
-
     return (
         <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '80vh' }}>
             <Card style={{ width: '400px' }}>
@@ -60,7 +55,6 @@ if (result.success) {
                                 required
                             />
                         </Form.Group>
-
                         <Form.Group className="mb-3">
                             <Form.Label>Password</Form.Label>
                             <Form.Control

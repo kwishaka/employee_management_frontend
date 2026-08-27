@@ -1,14 +1,10 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import api from '../api/axiosConfig';
-
 const AuthContext = createContext();
-
 export const useAuth = () => useContext(AuthContext);
-
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
-
     //  Check if user is already logged in on page load
     useEffect(() => {
         const storedUser = localStorage.getItem('user');
@@ -38,7 +34,6 @@ export const AuthProvider = ({ children }) => {
             };
         }
     };
-
     //  Login function
     const login = async (username, password) => {
         try {
@@ -69,7 +64,6 @@ export const AuthProvider = ({ children }) => {
     const isAdmin = () => {
         return user?.role === 'HR_ADMIN' || user?.role === 'ADMIN';
     };
-
     const value = {
         user,
         loading,
@@ -79,7 +73,6 @@ export const AuthProvider = ({ children }) => {
         isAdmin,
         isAuthenticated: !!user,
     };
-
     return (
         <AuthContext.Provider value={value}>
             {children}
